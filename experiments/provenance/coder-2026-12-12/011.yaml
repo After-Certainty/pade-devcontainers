@@ -1,7 +1,7 @@
 experiment: "011"
 status: pass
 host: coder
-commitUnderTest: "pending-local-commit"
+commitUnderTest: "7fd7e0d0e5cf8eb424a51b2337d38b22c34249e9"
 
 inputs:
   padeVersion: "v0.4.3"
