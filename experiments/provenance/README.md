@@ -1,7 +1,8 @@
 # Provenance
 
 Repository-local evidence that Experiments 001–010 were executed from a
-specific host environment.
+specific host environment, plus later dated compatibility runs that do not
+rewrite those historical records.
 
 This is not a new schema or standard. Prefer concise YAML manifests over raw
 logs. Never commit tokens, JWTs, private keys, provider Material, or private
@@ -14,7 +15,10 @@ experiments/provenance/
   README.md
   coder-<UTC-date>/
     environment.md
-    001.yaml … 010.yaml
+    001.yaml … 010.yaml   # historical 2026-11-08 v0.4.1 run
+  coder-2026-12-12/
+    environment.md
+    011.yaml              # additional PADE v0.4.3 compatibility run
 ```
 
 ## Evidence kinds
