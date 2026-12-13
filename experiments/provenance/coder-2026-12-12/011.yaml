@@ -1,0 +1,34 @@
+experiment: "011"
+status: pass
+host: coder
+commitUnderTest: "7fd7e0d0e5cf8eb424a51b2337d38b22c34249e9"
+
+inputs:
+  padeVersion: "v0.4.3"
+  padeCommit: "da6ffc9"
+  padeArchive: "pade-v0.4.3-linux-amd64.tar.gz"
+  padeArchiveSHA256: "c9df22217c914f95b06692c9a129d158d876d1ae739e6066c0439f393f065003"
+  historicalPinsUnchanged: true
+  devcontainerImage: "ubuntu:24.04"
+  devcontainerCli: "0.90.0"
+
+observations:
+  releasedConsumerInstalled: true
+  validatePlan: true
+  ordinaryShellMaterialAbsent: true
+  padeChildMaterialPresent: true
+  postExecMaterialAbsent: true
+  exactStdoutMaterialRedacted: true
+
+claims:
+  - "released PADE v0.4.3 runs inside the existing standard Dev Container"
+  - "ordinary shell Material absent"
+  - "PADE child Material present"
+  - "post-exec Material absent"
+  - "stdout exact Material redacted"
+
+limitations:
+  - "additional Coder-host provenance only"
+  - "does not rewrite Experiments 001-010 or coder-2026-11-08"
+  - "synthetic KSM Material only; never commits live credentials"
+  - "does not prove live broker authorization or Cursor Cloud identity"

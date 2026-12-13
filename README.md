@@ -64,6 +64,7 @@ The current experiment sequence is:
 - **008** — verify restart/recreate lifecycle clears stale bindings even when the bindings path persists.
 - **009** — verify the same Feature lifecycle across Docker and Podman-compatible engines.
 - **010** — verify OCI packaging, publishing, digest pinning, and clean consumer installation.
+- **011** — verify released PADE v0.4.3 still validates/plans and isolates process-scoped Material inside the existing standard Dev Container, without retargeting Experiments 001–010.
 
 ## CI
 
@@ -76,6 +77,6 @@ GitHub Actions verifies the deterministic part of Experiment 001 on every push a
 5. verify the expected GitHub read/write broker bindings;
 6. exercise an allowlist failure and confirm bindings are replaced with capabilities: {}.
 
-Additional CI jobs demonstrate Experiments 002–010 independently: Feature tests, real RC composition, support/optionality behavior, process-scoped Material isolation, independent consumers, Compose sibling isolation, restart/recreate stale-state handling, container-engine portability, and OCI Feature distribution.
+Additional CI jobs demonstrate Experiments 002–011 independently: Feature tests, real RC composition, support/optionality behavior, process-scoped Material isolation, independent consumers, Compose sibling isolation, restart/recreate stale-state handling, container-engine portability, OCI Feature distribution, and released PADE v0.4.3 compatibility. Historical 005–008 workflows continue to build PADE from the original v0.4.1 pin.
 
 CI deliberately does **not** claim to prove live signed-handoff trust, cloud workload identity, broker authorization, or provider fulfillment. Those are recorded as Coder-hosted provenance under [`experiments/provenance/`](experiments/provenance/) when executed from the GCE-backed Coder outer host.

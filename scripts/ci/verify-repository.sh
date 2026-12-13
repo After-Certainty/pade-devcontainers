@@ -12,8 +12,10 @@ EXP7="$ROOT/experiments/007-multi-container"
 EXP8="$ROOT/experiments/008-lifecycle-stale-state"
 EXP9="$ROOT/experiments/009-container-engine-portability"
 EXP10="$ROOT/experiments/010-oci-feature-distribution"
+EXP11="$ROOT/experiments/011-pade-v043-compatibility"
 PROV="$ROOT/experiments/provenance"
 PROV_CODER="$PROV/coder-2026-11-08"
+PROV_CODER_V043="$PROV/coder-2026-12-12"
 
 required=(
   "$ROOT/README.md"
@@ -24,6 +26,7 @@ required=(
   "$ROOT/.github/workflows/experiments-005-006.yml"
   "$ROOT/.github/workflows/experiments-007-008.yml"
   "$ROOT/.github/workflows/experiments-009-010.yml"
+  "$ROOT/.github/workflows/experiment-011.yml"
   "$ROOT/src/pade/devcontainer-feature.json"
   "$ROOT/src/pade/install.sh"
   "$ROOT/test/pade/test.sh"
@@ -78,6 +81,9 @@ required=(
   "$EXP9/scripts/verify-engine.sh"
   "$EXP10/README.md"
   "$EXP10/scripts/verify-distribution.sh"
+  "$EXP11/README.md"
+  "$EXP11/scripts/install-released-pade.sh"
+  "$EXP11/scripts/verify-compatibility.sh"
   "$PROV/README.md"
   "$PROV_CODER/environment.md"
   "$PROV_CODER/001.yaml"
@@ -90,6 +96,8 @@ required=(
   "$PROV_CODER/008.yaml"
   "$PROV_CODER/009.yaml"
   "$PROV_CODER/010.yaml"
+  "$PROV_CODER_V043/environment.md"
+  "$PROV_CODER_V043/011.yaml"
 )
 
 for path in "${required[@]}"; do
@@ -143,7 +151,9 @@ shellcheck \
   "$EXP7/scripts/verify-sidecar.sh" \
   "$EXP8/scripts/verify-lifecycle.sh" \
   "$EXP9/scripts/verify-engine.sh" \
-  "$EXP10/scripts/verify-distribution.sh"
+  "$EXP10/scripts/verify-distribution.sh" \
+  "$EXP11/scripts/install-released-pade.sh" \
+  "$EXP11/scripts/verify-compatibility.sh"
 
 integration_scripts=(
   "$ROOT/.devcontainer/devcontainer.json"
@@ -164,6 +174,8 @@ integration_scripts=(
   "$EXP8/scripts/verify-lifecycle.sh"
   "$EXP9/scripts/verify-engine.sh"
   "$EXP10/scripts/verify-distribution.sh"
+  "$EXP11/scripts/install-released-pade.sh"
+  "$EXP11/scripts/verify-compatibility.sh"
 )
 
 if grep -n -E 'coder exp sync|module\.pade|modules/rc-pade-bindings' "${integration_scripts[@]}"; then
@@ -183,6 +195,10 @@ grep -q 'required: false' "$EXP4/README.md"
 grep -q 'unsupported + optional' "$EXP4/README.md"
 
 grep -q '05fb036' "$EXP5/README.md"
+grep -q '05fb036' "$ROOT/.github/workflows/experiments-005-006.yml"
+grep -q '05fb036' "$ROOT/.github/workflows/experiments-007-008.yml"
+grep -q 'da6ffc9' "$EXP11/README.md"
+grep -q 'v0.4.3' "$EXP11/README.md"
 grep -q 'keeper://pade-demo-github' "$EXP5/fixtures/bindings.yaml"
 grep -q 'github.repo.read' "$EXP6/fixtures/pade.yaml"
 grep -q 'github.repo.write' "$EXP6/fixtures/pade.yaml"
@@ -235,6 +251,33 @@ for path in sorted(prov.glob("*.yaml")):
 missing = expected - found
 assert not missing, missing
 print("provenance_contract=pass")
+PY
+
+python3 - "$PROV_CODER_V043/011.yaml" <<'PY'
+import pathlib
+import re
+import sys
+import yaml
+
+path = pathlib.Path(sys.argv[1])
+data = yaml.safe_load(path.read_text(encoding="utf-8"))
+assert data.get("experiment") == "011", path
+assert data.get("host") == "coder", path
+assert data.get("status") in {"pass", "fail", "in_progress"}, path
+assert data.get("inputs", {}).get("padeVersion") == "v0.4.3", path
+text = path.read_text(encoding="utf-8")
+secret_patterns = [
+    re.compile(r"Authorization:\s*Bearer\s+\S+", re.I),
+    re.compile(r"eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+"),
+    re.compile(r"GITHUB_TOKEN="),
+    re.compile(r"KSM_CONFIG="),
+    re.compile(r"AKIA[0-9A-Z]{16}"),
+    re.compile(r"-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----"),
+    re.compile(r"pade-broker-\d+\.[a-z0-9-]+\.run\.app"),
+]
+for pat in secret_patterns:
+    assert not pat.search(text), f"secret-like pattern in {path}: {pat.pattern}"
+print(f"provenance_ok={path.name} experiment=011 status={data.get('status')}")
 PY
 
 if [[ -e "$EXP1/fixtures/handoff/signer.key" ]]; then

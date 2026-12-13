@@ -1,0 +1,42 @@
+name: Experiment 011
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - "feat/**"
+
+permissions:
+  contents: read
+
+env:
+  DEVCONTAINER_CLI_VERSION: 0.90.0
+
+jobs:
+  experiment-011-pade-v043-compatibility:
+    name: "011 PADE v0.4.3 compatibility"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install pinned Dev Containers CLI
+        run: |
+          npm install --global "@devcontainers/cli@${DEVCONTAINER_CLI_VERSION}"
+          devcontainer --version
+
+      - name: Checksum-install released PADE v0.4.3
+        run: bash experiments/011-pade-v043-compatibility/scripts/install-released-pade.sh
+
+      - name: Start standard Dev Container
+        run: devcontainer up --workspace-folder "$GITHUB_WORKSPACE"
+
+      - name: Verify released PADE v0.4.3 inside Dev Container
+        run: |
+          devcontainer exec \
+            --workspace-folder "$GITHUB_WORKSPACE" \
+            bash experiments/011-pade-v043-compatibility/scripts/verify-compatibility.sh

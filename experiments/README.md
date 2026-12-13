@@ -22,7 +22,10 @@ Coder is the outer host used to run standard Dev Containers. It is not part of t
 | 008 | [008-lifecycle-stale-state](008-lifecycle-stale-state/) | Are stale bindings cleared on restart and fresh recreation with persistent state? | Complete; restart/recreate stale-state CI proof passed | [008.yaml](provenance/coder-2026-11-08/008.yaml) |
 | 009 | [009-container-engine-portability](009-container-engine-portability/) | Does the same Feature lifecycle work unchanged through Docker and Podman? | Complete; Docker and Podman engine CI proof passed | [009.yaml](provenance/coder-2026-11-08/009.yaml) |
 | 010 | [010-oci-feature-distribution](010-oci-feature-distribution/) | Can the Feature be packaged, published to OCI, and consumed by digest without local source? | Complete; digest-pinned OCI distribution CI proof passed | [010.yaml](provenance/coder-2026-11-08/010.yaml) |
+| 011 | [011-pade-v043-compatibility](011-pade-v043-compatibility/) | Can released PADE v0.4.3 still validate/plan and isolate process-scoped Material inside the existing standard Dev Container? | Coder-host 2026-12-12 run passed with released v0.4.3; historical 001–010 pins unchanged | [011.yaml](provenance/coder-2026-12-12/011.yaml) |
 
 Experiments should preserve the architecture boundaries rather than optimizing for a positive result. Failures that expose environment-specific assumptions are useful evidence.
 
 Coder provenance for 002–010 is **additional execution evidence** only; it does not rewrite historical CI results. Experiment 009’s Coder run notes that Podman was installed on the host but rootless Feature builds failed due to cgroup/systemd linger constraints; Docker passed.
+
+Experiment 011 adds dated PADE v0.4.3 interoperability evidence. Experiments 001–010 CI pins, including the v0.4.1 `05fb036` source builds used by 005–008, remain historical. Additional 2026-12-12 Coder-host provenance lives under [`provenance/coder-2026-12-12/`](provenance/coder-2026-12-12/).
